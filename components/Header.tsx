@@ -1,7 +1,7 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
+import Logo from './Logo'
 import {usePathname} from 'next/navigation'
 import {useEffect, useState} from 'react'
 import ThemeToggle from './ThemeToggle'
@@ -70,8 +70,8 @@ export default function Header({
       <div aria-hidden className="scroll-progress absolute inset-x-0 top-0 h-0.5 bg-gold-400" />
 
       <div className="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 sm:h-20 sm:px-6">
-        <Link href="/" className="shrink-0 rounded-lg bg-white px-2 py-1 shadow-sm" aria-label="דורון חדד - עמוד הבית">
-          <Image src="/logo.webp" alt="דורון חדד - עורך דין וטוען רבני" width={257} height={99} priority className="h-10 w-auto sm:h-12" />
+        <Link href="/" className="shrink-0 rounded-lg" aria-label="דורון חדד - עמוד הבית">
+          <Logo />
         </Link>
 
         <nav aria-label="ניווט ראשי" className="hidden flex-1 justify-center nav:flex">

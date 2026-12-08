@@ -1,5 +1,5 @@
-import Image from 'next/image'
 import Link from 'next/link'
+import Logo from './Logo'
 import type {ContactInfo} from '@/lib/types'
 import {clean} from '@/lib/utils'
 import ContactDetails from './ContactDetails'
@@ -30,8 +30,8 @@ export default function Footer({items, contact}: {items: NavItem[]; contact: Con
       <div aria-hidden className="h-px bg-gradient-to-l from-transparent via-gold-500/60 to-transparent" />
       <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.1fr_0.9fr_1.2fr_1.4fr]">
         <div>
-          <Link href="/" className="inline-block rounded-lg bg-white px-2 py-1">
-            <Image src="/logo.webp" alt="דורון חדד - עורך דין וטוען רבני" width={257} height={99} className="h-12 w-auto" />
+          <Link href="/" className="inline-block rounded-lg text-white">
+            <Logo />
           </Link>
           <p className="mt-5 leading-relaxed text-ink-300">
             עורך דין וטוען רבני

@@ -9,7 +9,7 @@ import Footer from '@/components/Footer'
 import ThemeProvider from '@/components/ThemeProvider'
 import ThirdPartyScripts from '@/components/ThirdPartyScripts'
 import {getContactInfo, getNavRoutes} from '@/lib/sanity'
-import {SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL, routeHref} from '@/lib/site'
+import {SHARE_BANNER, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL, routeHref} from '@/lib/site'
 import {clean, telHref} from '@/lib/utils'
 
 const rubik = Rubik({subsets: ['hebrew', 'latin'], variable: '--font-rubik', display: 'swap'})
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
   applicationName: SITE_NAME,
-  openGraph: {type: 'website', locale: 'he_IL', siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, url: '/'},
+  openGraph: {type: 'website', locale: 'he_IL', siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, url: '/', images: [{url: SHARE_BANNER, width: 1200, height: 630}]},
   twitter: {card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION},
   other: {'google-site-verification': 'oLou05k7JXCvfbsQl-8YhBq73nsGZwf6lViRe6E4lwI'},
 }

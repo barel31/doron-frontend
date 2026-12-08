@@ -1,7 +1,7 @@
 import type {Metadata} from 'next'
 import {shareImageUrl} from './image'
 import {firstText} from './portableText'
-import {HOME_SLUG, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, routeHref} from './site'
+import {HOME_SLUG, SHARE_BANNER, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, routeHref} from './site'
 import type {Route} from './types'
 
 /** Title, description, canonical URL and share image for a CMS page. */
@@ -11,8 +11,9 @@ export function routeMetadata(route: Route): Metadata {
   const fullTitle = isHome ? SITE_TITLE : `${route.name} | ${SITE_TITLE}`
   const description = firstText(route.content) || firstText(route.header) || SITE_DESCRIPTION
   const keywords = route.keywords?.trim() ? `${route.keywords.trim()}, ${SITE_KEYWORDS}` : SITE_KEYWORDS
-  const image = shareImageUrl(route.image)
-  const images = image ? [{url: image, width: 1200, height: 630}] : undefined
+  // The home page and pages without a photo share the branded banner.
+  const image = (!isHome && shareImageUrl(route.image)) || SHARE_BANNER
+  const images = [{url: image, width: 1200, height: 630}]
 
   return {
     title: isHome ? {absolute: SITE_TITLE} : route.name,
@@ -20,6 +21,6 @@ export function routeMetadata(route: Route): Metadata {
     keywords,
     alternates: {canonical: path},
     openGraph: {type: 'website', locale: 'he_IL', siteName: SITE_NAME, title: fullTitle, description, url: path, images},
-    twitter: {card: 'summary_large_image', title: fullTitle, description, images: images?.map((i) => i.url)},
+    twitter: {card: 'summary_large_image', title: fullTitle, description, images: images.map((i) => i.url)},
   }
 }
