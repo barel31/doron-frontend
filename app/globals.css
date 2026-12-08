@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-frank), ui-serif, Georgia, serif;
+
+  /* Deep navy: trust, authority */
+  --color-ink-50: #f3f5f9;
+  --color-ink-100: #e3e8f1;
+  --color-ink-200: #c5cfe0;
+  --color-ink-300: #9aabc7;
+  --color-ink-400: #6b81a6;
+  --color-ink-500: #4b6189;
+  --color-ink-600: #384b6e;
+  --color-ink-700: #2b3a57;
+  --color-ink-800: #1b2740;
+  --color-ink-900: #111a2e;
+  --color-ink-950: #0a1120;
+
+  /* Warm gold accent */
+  --color-gold-50: #fbf7ec;
+  --color-gold-100: #f4ead0;
+  --color-gold-200: #e9d5a1;
+  --color-gold-300: #dcbc6c;
+  --color-gold-400: #cfa547;
+  --color-gold-500: #b98c32;
+  --color-gold-600: #9a6f28;
+  --color-gold-700: #7a5523;
+
+  /* Warm paper background */
+  --color-paper: #f8f6f1;
+
+  --breakpoint-nav: 80rem;
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-paper text-ink-900 antialiased dark:bg-ink-950 dark:text-ink-100;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-gold-200 text-ink-950;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-500;
+  }
+
+  dialog::backdrop {
+    background: rgb(10 17 32 / 0.85);
+    backdrop-filter: blur(4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+@utility eyebrow {
+  @apply inline-flex items-center gap-3 text-sm font-medium tracking-wide text-gold-600 dark:text-gold-300;
+  &::before {
+    content: '';
+    @apply h-px w-8 bg-current;
+  }
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-medium transition-[background-color,color,border-color,box-shadow,transform] duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-gold {
+  @apply btn bg-gold-500 text-ink-950 shadow-sm hover:bg-gold-400 hover:shadow-md active:translate-y-px;
+}
+
+@utility btn-ghost {
+  @apply btn border border-current/25 hover:border-current/50 hover:bg-current/5;
+}
+
+@utility field {
+  @apply block w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-base text-ink-900 shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-ink-400 focus:border-gold-500 focus:ring-4 focus:ring-gold-500/15 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-50 dark:placeholder:text-ink-400;
+}
+
+@utility card {
+  @apply rounded-2xl border border-ink-100 bg-white shadow-[0_1px_2px_rgb(17_26_46/0.04),0_8px_24px_-12px_rgb(17_26_46/0.12)] dark:border-ink-800 dark:bg-ink-900;
+}
+
+@layer components {
+  /* Gold gradient text, used by the CMS styles "כותרת זהב" and "רגיל זהב". */
+  .gold-effect-text {
+    background: linear-gradient(100deg, var(--color-gold-600), var(--color-gold-300) 45%, var(--color-gold-500));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Reading-progress bar: pure CSS, shown only where scroll-driven animations exist. */
+  .scroll-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      display: block;
+      transform-origin: right;
+      transform: scaleX(0);
+      animation: grow-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes grow-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}

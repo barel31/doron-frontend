@@ -1,39 +1,44 @@
-import { getContactInfo, getRoute, getRoutes } from '@/lib/client';
-import Content from '@/components/Content';
-import { type ResolvingMetadata, type Metadata } from 'next';
-import metadataGenerator from '@/service/metadataGenerator';
+import type {Metadata} from 'next'
+import {notFound} from 'next/navigation'
+import Hero from '@/components/Hero'
+import PageBody from '@/components/PageBody'
+import ContactSection from '@/components/ContactSection'
+import {getContactInfo, getNavRoutes, getRoute} from '@/lib/sanity'
+import {routeMetadata} from '@/lib/metadata'
+import {CONTACT_SLUG, HOME_SLUG} from '@/lib/site'
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+export const revalidate = 60
+// Pages added in the CMS after the build are rendered on first visit.
+export const dynamicParams = true
 
-export const generateMetadata = async (
-  { params }: Props,
-  parent: ResolvingMetadata
-): Promise<Metadata> => {
-  const { slug } = await params;
-  return metadataGenerator(slug, parent);
-};
-
-export default async function Page({ params }: Props) {
-  const { slug } = await params;
-
-  const [route, contact] = await Promise.all([getRoute(slug), getContactInfo]);
-
-  return (
-    <div
-      className={`page-content page-content-${slug} text-slate-950 text-center`}>
-      <Content route={route} contact={contact} />
-    </div>
-  );
-}
+type Props = {params: Promise<{slug: string}>}
 
 export async function generateStaticParams() {
-  const routes = await getRoutes;
+  const routes = await getNavRoutes()
+  return routes.filter((r) => r.slug.current !== HOME_SLUG).map((r) => ({slug: r.slug.current}))
+}
 
-  return routes
-    .filter(route => route.slug.current !== '/')
-    .map((route: Route) => ({
-      slug: route.slug.current,
-    }));
+export async function generateMetadata({params}: Props): Promise<Metadata> {
+  const {slug} = await params
+  const route = await getRoute(decodeURIComponent(slug))
+  return route ? routeMetadata(route) : {title: 'העמוד לא נמצא', robots: {index: false}}
+}
+
+export default async function Page({params}: Props) {
+  const {slug} = await params
+  const decoded = decodeURIComponent(slug)
+  const [route, contact] = await Promise.all([getRoute(decoded), getContactInfo()])
+  if (!route || decoded === HOME_SLUG) notFound()
+
+  const isContact = decoded === CONTACT_SLUG
+
+  return (
+    <>
+      <Hero route={route} overlap={isContact} />
+      {isContact && <ContactSection contact={contact} />}
+      <div className="container-page py-14 sm:py-20">
+        <PageBody route={route} />
+      </div>
+    </>
+  )
 }

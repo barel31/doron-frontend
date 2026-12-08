@@ -1,66 +1,71 @@
-import '@/styles/globals.css';
+import './globals.css'
 
-import { type Metadata } from 'next';
-import { getContactInfo, getRoutes } from '@/lib/client';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer/Footer';
-import ThemeProvider from '@/components/ThemeProvider';
-import GoogleAnalytics from '@/components/GoogleAnalytics';
-import Accessibility2 from '@/components/Accessibility2';
-import { Rubik } from 'next/font/google';
-import { cn } from '@/lib/utils';
-import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Analytics } from '@vercel/analytics/react';
+import type {Metadata, Viewport} from 'next'
+import {Frank_Ruhl_Libre, Rubik} from 'next/font/google'
+import {Analytics} from '@vercel/analytics/next'
+import {SpeedInsights} from '@vercel/speed-insights/next'
+import Header, {type NavItem} from '@/components/Header'
+import Footer from '@/components/Footer'
+import ThemeProvider from '@/components/ThemeProvider'
+import ThirdPartyScripts from '@/components/ThirdPartyScripts'
+import {getContactInfo, getNavRoutes} from '@/lib/sanity'
+import {SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL, routeHref} from '@/lib/site'
+import {clean, telHref} from '@/lib/utils'
 
-const rubik = Rubik({ subsets: ['latin'] });
+const rubik = Rubik({subsets: ['hebrew', 'latin'], variable: '--font-rubik', display: 'swap'})
+const frank = Frank_Ruhl_Libre({subsets: ['hebrew', 'latin'], variable: '--font-frank', display: 'swap'})
 
 export const metadata: Metadata = {
-  title: 'עורך דין וטוען רבני - דורון חדד',
-  description:
-    'עורך דין וטוען רבני דורון חדד מספק ייעוץ משפטי מקצועי בתחומי מקרקעין, משפחה, אזרחי, הוצאה לפועל, ירושה ועוד. משרדו ממוקם בבני ברק ונותן שירותים ללקוחות באזור.',
-  keywords:
-    'עוד, עו"ד, עורך דין, דורון חדד, עורך דין רבני, עורך דין מקרקעין, עורך דין משפחה, עורך דין אזרחי, עורך דין הוצאה לפועל, עורך דין ירושה, עורך דין יחסי ציבור, עורך דין יחסי ציבור רמת גן, עורך דין רמת גן, עורך דין תל אביב, עורך דין גבעתיים, עורך דין רמת השרון, עורך דין רעננה, עורך דין כפר סבא, עורך דין ראשון לציון, עורך דין פתח תקווה, עורך דין ראש העין, עורך דין נתניה, עורך דין חדרה, עורך דין קריית אונו, עורך דין רמלה, עורך דין רחובות, עורך דין יבנה, עורך דין נס ציונה, עורך דין דורן חדד, טוען רבני',
-  other: {
-    'google-site-verification': 'oLou05k7JXCvfbsQl-8YhBq73nsGZwf6lViRe6E4lwI',
-  },
-};
+  metadataBase: new URL(SITE_URL),
+  title: {default: SITE_TITLE, template: `%s | ${SITE_TITLE}`},
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: SITE_NAME,
+  openGraph: {type: 'website', locale: 'he_IL', siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, url: '/'},
+  twitter: {card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION},
+  other: {'google-site-verification': 'oLou05k7JXCvfbsQl-8YhBq73nsGZwf6lViRe6E4lwI'},
+}
 
-export default async function RootLayout({
-  children,
-  Modal,
-}: {
-  children: React.ReactNode;
-  Modal: React.ReactNode;
-}) {
-  const [contactInfo, routes] = await Promise.all([getContactInfo, getRoutes]);
+export const viewport: Viewport = {
+  themeColor: [
+    {media: '(prefers-color-scheme: light)', color: '#f8f6f1'},
+    {media: '(prefers-color-scheme: dark)', color: '#0a1120'},
+  ],
+}
 
-  if (routes[0].name !== 'בית') {
-    const homeIndex = routes.findIndex(route => route.name === 'בית');
-    [routes[0], routes[homeIndex]] = [routes[homeIndex], routes[0]]; // Swap the first route with the home route
-  }
+export default async function RootLayout({children}: {children: React.ReactNode}) {
+  const [routes, contact] = await Promise.all([getNavRoutes(), getContactInfo()])
+
+  const items: NavItem[] = routes
+    .filter((r) => !r.isChild)
+    .map((r) => ({
+      name: r.name,
+      href: routeHref(r.slug.current),
+      children: r.children?.filter(Boolean).map((c) => ({name: c.name, href: routeHref(c.slug.current)})),
+    }))
+  const heroPaths = routes.map((r) => routeHref(r.slug.current))
+  const phone = clean(contact.mobile || contact.phone)
 
   return (
-    <html lang="he" dir="rtl" suppressHydrationWarning>
-      <head>
-        <GoogleAnalytics />
-        <link rel="canonical" href={process.env.NEXT_PUBLIC_PRODUCTION_URL} />
-      </head>
-      <body className={cn('bg-slate-50 dark:bg-slate-800', rubik.className)}>
+    <html lang="he" dir="rtl" suppressHydrationWarning className={`${rubik.variable} ${frank.variable}`}>
+      <body className="flex min-h-dvh flex-col font-sans antialiased">
+        <a
+          href="#main"
+          className="sr-only z-[100] rounded-full bg-gold-500 px-5 py-2 font-semibold text-ink-950 focus:not-sr-only focus:fixed focus:top-3 focus:right-3"
+        >
+          דילוג לתוכן
+        </a>
         <ThemeProvider>
-          <Navbar routes={routes} contact={contactInfo} />
-
-          <main>
+          <Header items={items} phone={phone} phoneHref={telHref(phone)} heroPaths={heroPaths} />
+          <main id="main" className="flex-1">
             {children}
-            {Modal}
           </main>
-
-          <Footer routes={routes} contact={contactInfo} />
+          <Footer items={items} contact={contact} />
         </ThemeProvider>
-
-        <Accessibility2 />
+        <ThirdPartyScripts />
         <SpeedInsights />
         <Analytics />
       </body>
     </html>
-  );
+  )
 }

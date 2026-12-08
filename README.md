@@ -1,106 +1,84 @@
-# Doron Hadad Law Firm Website
+# Doron Hadad Law Office: website
 
-This is the front-end repository for the **Doron Hadad Law Firm Website**. Built using **Next.js**, this website showcases the law firm's information, services, and contact details. It integrates with **Sanity CMS**, allowing the owner to easily manage content, edit existing pages, and create new ones.
+The public website of Adv. Doron Hadad (Hebrew, right to left). All page content comes from
+**Sanity CMS** (see [doron-cms](https://github.com/barel31/doron-cms)), so the office can edit
+pages without touching code.
 
-## Features
+Live site: <https://doron-hadad.vercel.app>
 
-- **Responsive Design**: Optimized for all devices, from desktops to mobile.
-- **Dynamic Content Management**: Integrated with Sanity CMS for seamless updates.
-- **Serverless Architecture**: Powered by Next.js Serverless Functions for scalable performance.
-- **Modern Styling**: Designed with Tailwind CSS for a clean and professional look.
-- **Extensibility**: Built with TypeScript for maintainable and scalable code.
+## Stack
 
-## Technologies Used
+- **Next.js 16** (App Router, Server Components, Server Actions, ISR)
+- **React 19**, **TypeScript**, **Tailwind CSS 4**
+- **Sanity** content via `@sanity/client`, images straight from the Sanity CDN
+- `next-themes` for light and dark mode, `zod` for form validation, `nodemailer` for email
+- Vercel Analytics and Speed Insights, optional Google Analytics
+- Enable accessibility widget (cdn.enable.co.il)
 
-- **Next.js**: React framework for server-side rendering and static site generation.
-- **TypeScript**: Ensures type safety and code reliability.
-- **Tailwind CSS**: Utility-first CSS framework for rapid UI development.
-- **Serverless Functions**: Backend functionality powered by Next.js API routes.
-- **Sanity CMS**: Headless CMS for content creation and management.
+## Pages
 
-## CMS Integration
+| Path | What it shows |
+| --- | --- |
+| `/` | Hero with call buttons, quick contact form, home content, testimonials |
+| `/[slug]` | Any CMS page (about, services, articles, recommendations, expertise, privacy, family-law, estates, ...) |
+| `/contact-me` | Contact form, contact details and map (`/contact` redirects here) |
+| `/thank-you` | Shown after a message is sent |
+| `/admin` | When each page was last edited (not indexed) |
+| `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | Generated from CMS data |
 
-This project is tightly integrated with **Sanity CMS**, allowing the website owner to:
+Each CMS page can have rich text, an FAQ (`qna`, rendered as an accordion with FAQ structured
+data), an image gallery with a lightbox, and cards (article links or testimonial quotes).
+Pages refresh from the CMS every 60 seconds.
 
-- Edit existing pages.
-- Create new pages dynamically.
-- Manage content without needing to modify the code.
+## Contact form
 
-For the CMS, see the corresponding [doron-cms repository](https://github.com/your-username/doron-cms).
+The form posts to a server action (`app/actions.ts`). It validates the fields, drops bot
+submissions (hidden honeypot field), then sends the lead in parallel:
 
-## Project Structure
+- by **email** through Gmail (`lib/notify.ts`)
+- by **WhatsApp** through Green API (`lib/notify.ts`)
 
-- `/pages`: Contains all the page components and API routes.
-- `/components`: Reusable components used across the website.
-- `/styles`: Tailwind CSS configurations and global styles.
-- `/lib`: Helper functions and utilities.
-- `/sanity`: Contains the configuration for Sanity integration.
+If one channel fails the other still goes out; the visitor is sent to `/thank-you` when at
+least one succeeds.
 
-## Getting Started
+## Environment variables
 
-1. Clone the repository:
+Create `.env.local` (never commit it):
 
-   git clone https://github.com/your-username/doron-frontend.git  
-   cd doron-frontend  
+| Name | Needed | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_PRODUCTION_URL` | recommended | Public site URL for canonical links, sitemap and Open Graph (defaults to `https://doron-hadad.vercel.app`) |
+| `NEXT_PUBLIC_BASE_URL` | no | Second-choice site URL |
+| `GMAIL_EMAIL_ADDRESS` | yes | Gmail account that sends and receives leads |
+| `GMAIL_APP_PASSWORD` | yes | Gmail app password for that account |
+| `EMAIL_SUBJECT` | no | Lead email subject (has a Hebrew default) |
+| `GREEN_API_BASE_URL` | yes | Green API base URL for WhatsApp |
+| `GREEN_API_INSTANCE_ID` | yes | Green API instance |
+| `GREEN_API_API_TOKEN` | yes | Green API token |
+| `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` | no | Maps Embed API key; without it a keyless embed is used |
+| `NEXT_PUBLIC_GOOGLE_ANALYTICS` | no | GA4 measurement ID; GA loads only when set |
 
-2. Install dependencies:
+The Sanity project (`cprr9tyl`, dataset `production`) is public and read-only, so it needs no key.
 
-   npm install  
+## Development
 
-3. Configure environment variables:
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck
+npm run lint
+npm run build && npm start
+```
 
-   Create a `.env.local` file in the root directory and add the following:
+## Project layout
 
-   NEXT_PUBLIC_SANITY_PROJECT_ID=your_project_id  
-   NEXT_PUBLIC_SANITY_DATASET=production
-   NEXT_PUBLIC_PRODUCTION_URL=
-   NEXT_PUBLIC_BASE_URL=
-  
-  GMAIL_EMAIL_ADDRESS=
-  GMAIL_APP_PASSWORD=
-  GMAIL_EMAIL_PASSWORD=
-  
-  NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY=
-  NEXT_PUBLIC_GOOGLE_ANALYTICS=
-  
-  GREEN_API_API_TOKEN=a
-  GREEN_API_INSTANCE_ID=
-  GREEN_API_MEDIA_URL=
-  GREEN_API_BASE_URL=
-
-5. Run the development server:
-
-   npm run dev  
-
-   The website will be available at `http://localhost:3000`.
+```
+app/          routes, layout, server action, sitemap/robots/manifest
+components/   UI (Header, Footer, Hero, PageBody, Faq, Gallery, Cards, ContactForm, ...)
+lib/          Sanity queries and types, image URLs, metadata, site constants, email/WhatsApp
+public/       logo, favicon and static files
+```
 
 ## Deployment
 
-This project is deployed on **Vercel**. To deploy:
-
-1. Push changes to the main branch.
-2. Vercel will automatically build and deploy the updated website.
-
-## Live Website
-
-You can view the live website [here](https://doron-hadad.vercel.app).
-
-## Contributing
-
-Contributions are welcome! To contribute:
-
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix.
-3. Submit a pull request for review.
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Links
-
-- **CMS Repository**: [doron-cms](https://github.com/barel31/doron-cms)
-- **Live Website**: [Doron Hadad Law Firm](https://doron-hadad.vercel.app)
-
----
-Made with ❤️ for Doron Hadad
+Vercel builds every push. Pushes to `main` go to production; other branches get a preview URL.

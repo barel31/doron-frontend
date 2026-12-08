@@ -1,16 +1,15 @@
-import { MetadataRoute } from 'next';
-import { getRoutes } from '../lib/client';
+import type {MetadataRoute} from 'next'
+import {getNavRoutes} from '@/lib/sanity'
+import {HOME_SLUG, SITE_URL, routeHref} from '@/lib/site'
+
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const routes = await getRoutes;
-
-  return routes.map((route) => ({
-    url:
-      process.env.NEXT_PUBLIC_BASE_URL +
-      (route.slug.current === '/' ? '' : '/' + route.slug.current),
-    lastModified: new Date(),
-    changeFrequency: 'daily',
-    priority: route.slug.current === '/' ? 1 : 0.7,
-    // images: route.image ? [{ url: route.image.url }] : [], //? Currently not supported by Next.js
-  }));
+  const routes = await getNavRoutes()
+  return routes.map((r) => ({
+    url: `${SITE_URL}${r.slug.current === HOME_SLUG ? '' : routeHref(r.slug.current)}`,
+    lastModified: new Date(r._updatedAt),
+    changeFrequency: 'weekly',
+    priority: r.slug.current === HOME_SLUG ? 1 : 0.7,
+  }))
 }
