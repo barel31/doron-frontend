@@ -6,7 +6,7 @@ export const SITE_URL = (
 ).replace(/\/+$/, '')
 
 export const SITE_NAME = 'עו"ד דורון חדד'
-export const SITE_TITLE = 'עורך דין וטוען רבני - דורון חדד'
+export const SITE_TITLE = 'דורון חדד - עורך דין וטוען רבני בבני ברק'
 export const SITE_DESCRIPTION =
   'עורך דין וטוען רבני דורון חדד מספק ייעוץ משפטי מקצועי בתחומי מקרקעין, משפחה, אזרחי, הוצאה לפועל, ירושה ועוד. משרדו ממוקם בבני ברק ונותן שירותים ללקוחות באזור.'
 export const SHARE_BANNER = '/og-banner.jpg'

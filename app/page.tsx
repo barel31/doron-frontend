@@ -10,6 +10,7 @@ import {getContactInfo, getRoute} from '@/lib/sanity'
 import {routeMetadata} from '@/lib/metadata'
 import {CONTACT_SLUG, HOME_SLUG, RECOMMENDATIONS_SLUG, routeHref} from '@/lib/site'
 import {clean, telHref} from '@/lib/utils'
+import {legalServiceJsonLd} from '@/lib/structuredData'
 
 export const revalidate = 60
 
@@ -30,6 +31,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: legalServiceJsonLd(contact)}} />
       <Hero route={route} home>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={telHref(mobile)} className="btn-gold">
