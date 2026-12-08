@@ -18,5 +18,9 @@ export function legalServiceJsonLd(contact: ContactInfo): string {
     telephone: phones[0],
     email: clean(contact.email) || undefined,
     address: {'@type': 'PostalAddress', streetAddress: clean(contact.address) || undefined, addressLocality: 'בני ברק', addressCountry: 'IL'},
+    geo: {'@type': 'GeoCoordinates', latitude: 32.0919294, longitude: 34.8257421},
+    hasMap: 'https://www.google.com/maps?cid=10457535348893695951',
+    areaServed: {'@type': 'City', name: 'בני ברק'},
+    knowsAbout: ['דיני משפחה', 'ייצוג בבית הדין הרבני', 'מקרקעין', 'משפט אזרחי', 'הוצאה לפועל', 'ירושה וצוואות'],
   }).replace(/</g, '\u003c')
 }
