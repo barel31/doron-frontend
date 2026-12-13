@@ -5,7 +5,7 @@ import type {ContactData} from './contact'
 
 const DEFAULT_SUBJECT = 'פנייה חדשה מהאתר - עו"ד דורון חדד'
 
-/** WhatsApp number that receives a copy of every lead (international format, no +). */
+/** WhatsApp number that receives generic alerts (international format, no +). */
 const WHATSAPP_CHAT_ID = '972525444634@c.us'
 
 const escapeHtml = (value: string) =>
@@ -49,22 +49,13 @@ export async function sendLeadEmail(data: ContactData): Promise<void> {
   })
 }
 
-export async function sendLeadWhatsApp(data: ContactData): Promise<void> {
+export async function sendLeadWhatsAppAlert(): Promise<void> {
   const {GREEN_API_BASE_URL, GREEN_API_INSTANCE_ID, GREEN_API_API_TOKEN} = process.env
   if (!GREEN_API_BASE_URL || !GREEN_API_INSTANCE_ID || !GREEN_API_API_TOKEN) {
-    throw new Error('WhatsApp is not configured (GREEN_API_*)')
+    return
   }
 
-  const message = [
-    '🌟 *פניה חדשה ליצירת קשר מהאתר* 🌟',
-    '',
-    `👤 *שם:* ${data.name}`,
-    `📞 *טלפון:* ${data.tel}`,
-    `✉️ *אימייל:* ${data.email}`,
-    data.message ? `📝 *הודעה:* ${data.message}` : '',
-  ]
-    .join('\n')
-    .trim()
+  const message = 'התקבלה פנייה חדשה מהאתר. הפרטים בתיבת הדוא״ל של המשרד.'
 
   const url = `${GREEN_API_BASE_URL.replace(/\/+$/, '')}/waInstance${GREEN_API_INSTANCE_ID}/sendMessage/${GREEN_API_API_TOKEN}`
   const res = await fetch(url, {

@@ -1,7 +1,7 @@
 'use server'
 
 import {contactSchema, type ContactData, type ContactFormState} from '@/lib/contact'
-import {sendLeadEmail, sendLeadWhatsApp} from '@/lib/notify'
+import {sendLeadEmail, sendLeadWhatsAppAlert} from '@/lib/notify'
 
 export async function submitContactForm(_prev: ContactFormState, formData: FormData): Promise<ContactFormState> {
   // Honeypot: real visitors never see or fill this field.
@@ -24,11 +24,20 @@ export async function submitContactForm(_prev: ContactFormState, formData: FormD
     return {status: 'invalid', errors, values}
   }
 
-  // Send both in parallel; the lead is delivered if at least one channel works.
-  const results = await Promise.allSettled([sendLeadEmail(parsed.data), sendLeadWhatsApp(parsed.data)])
-  results.forEach((r, i) => {
-    if (r.status === 'rejected') console.error(`[contact] ${i === 0 ? 'email' : 'whatsapp'} failed:`, r.reason)
-  })
+  // Email is the sole delivery channel for inquiry details.
+  try {
+    await sendLeadEmail(parsed.data)
+  } catch {
+    console.error('[contact] email delivery failed')
+    return {status: 'error', values}
+  }
 
-  return results.some((r) => r.status === 'fulfilled') ? {status: 'success'} : {status: 'error', values}
+  // Alert only after delivery. A WhatsApp failure must not prompt a duplicate submission.
+  try {
+    await sendLeadWhatsAppAlert()
+  } catch {
+    console.warn('[contact] WhatsApp alert failed')
+  }
+
+  return {status: 'success'}
 }
