@@ -33,13 +33,16 @@ Pages refresh from the CMS every 60 seconds.
 ## Contact form
 
 The form posts to a server action (`app/actions.ts`). It validates the fields, drops bot
-submissions (hidden honeypot field), then sends the lead in parallel:
+submissions (hidden honeypot field), and sends inquiry details only to the office's
+configured Gmail inbox. After email delivery succeeds, it optionally sends a fixed
+WhatsApp alert through Green API with no submitted fields. If email fails, the form
+reports an error; if the WhatsApp alert fails or is disabled, the email still counts
+as successful delivery.
 
-- by **email** through Gmail (`lib/notify.ts`)
-- by **WhatsApp** through Green API (`lib/notify.ts`)
+The live privacy statement is managed in Sanity. Draft replacement for the
+third-party disclosure sentence, for the office to review before publishing:
 
-If one channel fails the other still goes out; the visitor is sent to `/thank-you` when at
-least one succeeds.
+> לצורך העברת הפנייה לתיבת הדוא״ל של המשרד אנו נעזרים בשירות הדוא״ל של Google. אם נשלחת התראת WhatsApp, היא כוללת רק הודעה על קבלת פנייה, ללא פרטי הפונה או תוכן הפנייה.
 
 ## Environment variables
 
@@ -52,9 +55,9 @@ Create `.env.local` (never commit it):
 | `GMAIL_EMAIL_ADDRESS` | yes | Gmail account that sends and receives leads |
 | `GMAIL_APP_PASSWORD` | yes | Gmail app password for that account |
 | `EMAIL_SUBJECT` | no | Lead email subject (has a Hebrew default) |
-| `GREEN_API_BASE_URL` | yes | Green API base URL for WhatsApp |
-| `GREEN_API_INSTANCE_ID` | yes | Green API instance |
-| `GREEN_API_API_TOKEN` | yes | Green API token |
+| `GREEN_API_BASE_URL` | optional | Green API base URL for WhatsApp |
+| `GREEN_API_INSTANCE_ID` | optional | Green API instance |
+| `GREEN_API_API_TOKEN` | optional | Green API token |
 | `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` | no | Maps Embed API key; without it a keyless embed is used |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS` | no | GA4 measurement ID; GA loads only when set |
 
